@@ -2,6 +2,14 @@
 const modeLabel = '标准'
 const expression = ''
 const currentValue = '0'
+const keys = [
+  '%', 'CE', 'C', '⌫',
+  '1/x', 'x²', '²√x', '÷',
+  '7', '8', '9', '×',
+  '4', '5', '6', '−',
+  '1', '2', '3', '+',
+  '±', '0', '.', '=',
+]
 </script>
 
 <template>
@@ -22,6 +30,17 @@ const currentValue = '0'
     <div class="display">
       <div class="expression">{{ expression }}</div>
       <div class="current">{{ currentValue }}</div>
+    </div>
+
+    <div class="keys">
+      <button
+        v-for="label in keys"
+        :key="label"
+        type="button"
+        :data-key="label"
+      >
+        {{ label }}
+      </button>
     </div>
   </section>
 </template>
@@ -58,5 +77,18 @@ const currentValue = '0'
 .current {
   font-size: 48px;
   line-height: 1.1;
+}
+
+.keys {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  grid-auto-rows: 48px;
+  gap: 4px;
+  padding: 4px 6px 6px;
+}
+
+.keys button {
+  padding: 12px 0;
+  font-size: 16px;
 }
 </style>
