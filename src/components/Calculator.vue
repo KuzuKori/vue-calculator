@@ -31,6 +31,13 @@ function pressDigit(digit) {
 
   currentValue.value += digit
 }
+
+function pressDot() {
+  if (currentValue.value.includes('.')) return
+  if (currentValue.value.length >= 16) return
+
+  currentValue.value += '.'
+}
 </script>
 
 <template>
@@ -60,6 +67,14 @@ function pressDigit(digit) {
           type="button"
           :data-key="label"
           @click="pressDigit(label)"
+        >
+          {{ label }}
+        </button>
+        <button
+          v-else-if="label === '.'"
+          type="button"
+          :data-key="label"
+          @click="pressDot()"
         >
           {{ label }}
         </button>
