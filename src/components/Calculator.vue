@@ -331,13 +331,13 @@ onUnmounted(() => {
 
     <header class="top-bar">
       <div class="top-bar-left">
-        <span class="icon menu-icon">&#xE700;</span>
+        <span class="icon menu-icon" title="打开导航">&#xE700;</span>
         <span>{{ modeLabel }}</span>
-        <span class="icon pin-icon">&#xE840;</span>
+        <span class="icon pin-icon" title="保持在顶部 (Alt+Up)">&#xE840;</span>
       </div>
 
       <div class="top-bar-right">
-        <span class="icon history-icon">&#xE81C;</span>
+        <span class="icon history-icon" title="历史记录 (Ctrl+H)">&#xE81C;</span>
       </div>
     </header>
 
@@ -374,7 +374,7 @@ onUnmounted(() => {
 }
 
 .icon {
-  font-family: "Segoe MDL2 Assets";
+  font-family: "Segoe Fluent Icons", "Segoe MDL2 Assets";
   font-style: normal;
   font-weight: 400;
   line-height: 1;
@@ -428,7 +428,7 @@ onUnmounted(() => {
   align-items: center;
   justify-content: space-between;
   height: 40px;
-  padding: 0 12px;
+  padding: 0 4px;
   color: #1a1a1a;
 }
 
@@ -439,23 +439,33 @@ onUnmounted(() => {
   font-weight: 600;
 }
 
-.menu-icon {
-  margin-right: 12px;
+.top-bar .icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 4px;
   font-size: 16px;
+  cursor: pointer;
+  transition: background-color 0.1s;
+}
+
+.top-bar .icon:hover {
+  background-color: #e9e9e9;
+}
+
+.menu-icon {
+  margin-right: 8px;
 }
 
 .pin-icon {
   margin-left: 4px;
-  font-size: 12px;
 }
 
 .top-bar-right {
   display: flex;
   align-items: center;
-}
-
-.history-icon {
-  font-size: 16px;
 }
 
 .display {
