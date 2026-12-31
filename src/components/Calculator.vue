@@ -316,16 +316,28 @@ onUnmounted(() => {
 
 <template>
   <section class="calculator">
+    <header class="title-bar">
+      <div class="title-bar-left">
+        <span class="icon app-icon">&#xE8EF;</span>
+        <span>计算器</span>
+      </div>
+
+      <div class="caption-buttons">
+        <span class="icon">&#xE921;</span>
+        <span class="icon">&#xE922;</span>
+        <span class="icon">&#xE8BB;</span>
+      </div>
+    </header>
+
     <header class="top-bar">
       <div class="top-bar-left">
-        <span>☰</span>
+        <span class="icon menu-icon">&#xE700;</span>
         <span>{{ modeLabel }}</span>
+        <span class="icon pin-icon">&#xE840;</span>
       </div>
 
       <div class="top-bar-right">
-        <span>—</span>
-        <span>□</span>
-        <span>✕</span>
+        <span class="icon history-icon">&#xE81C;</span>
       </div>
     </header>
 
@@ -361,44 +373,89 @@ onUnmounted(() => {
   overflow: hidden;
 }
 
+.icon {
+  font-family: "Segoe MDL2 Assets";
+  font-style: normal;
+  font-weight: 400;
+  line-height: 1;
+}
+
+.title-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 32px;
+  padding-left: 12px;
+  color: #1a1a1a;
+  font-size: 12px;
+}
+
+.title-bar-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.caption-buttons {
+  display: flex;
+  align-items: center;
+}
+
+.caption-buttons .icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 46px;
+  height: 32px;
+  margin: 0;
+  padding: 0;
+  border-radius: 0;
+  font-size: 10px;
+  transition: background-color 0.1s;
+}
+
+.caption-buttons .icon:hover {
+  background-color: #e6e6e6;
+}
+
+.caption-buttons .icon:last-child:hover {
+  background-color: #c42b1c;
+  color: #ffffff;
+}
+
 .top-bar {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  height: 48px;
-  padding-left: 12px;
+  height: 40px;
+  padding: 0 12px;
+  color: #1a1a1a;
 }
 
-.top-bar-left,
+.top-bar-left {
+  display: flex;
+  align-items: center;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.menu-icon {
+  margin-right: 12px;
+  font-size: 16px;
+}
+
+.pin-icon {
+  margin-left: 4px;
+  font-size: 12px;
+}
+
 .top-bar-right {
   display: flex;
   align-items: center;
 }
 
-.top-bar-left {
-  gap: 12px;
-  color: #1a1a1a;
-  font-size: 14px;
-}
-
-.top-bar-right span {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 48px;
-  height: 48px;
-  border-radius: 4px;
-  font-size: 14px;
-  transition: background-color 0.1s;
-}
-
-.top-bar-right span:hover {
-  background-color: #e6e6e6;
-}
-
-.top-bar-right span:last-child:hover {
-  background-color: #c42b1c;
-  color: #ffffff;
+.history-icon {
+  font-size: 16px;
 }
 
 .display {
