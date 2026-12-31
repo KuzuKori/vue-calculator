@@ -5,6 +5,7 @@ const modeLabel = '标准'
 const ERROR_MESSAGE = '除数不能为零'
 const expression = ref('')
 const currentValue = ref('0')
+const entryToken = ref(null)
 const prevValue = ref(null)
 const operator = ref(null)
 const waitingForOperand = ref(false)
@@ -49,6 +50,10 @@ function isDigit(label) {
 
 function isOperator(label) {
   return ['+', '−', '×', '÷'].includes(label)
+}
+
+function isUnary(label) {
+  return ['1/x', 'x²', '²√x'].includes(label)
 }
 
 function formatNumber(value) {
@@ -159,6 +164,7 @@ function pressBackspace() {
 function clearAll() {
   currentValue.value = '0'
   expression.value = ''
+  entryToken.value = null
   prevValue.value = null
   operator.value = null
   waitingForOperand.value = false
@@ -173,10 +179,10 @@ function startNewEntry(value) {
   currentValue.value = value
 }
 
-function enterError(failedExpression) {
+function enterError(failedExpression, message = ERROR_MESSAGE) {
   clearAll()
   expression.value = failedExpression
-  currentValue.value = ERROR_MESSAGE
+  currentValue.value = message
   isError.value = true
 }
 
@@ -199,6 +205,46 @@ function toggleSign() {
 function pressPercent() {
   currentValue.value = formatNumber(Number(currentValue.value) / 100)
   waitingForOperand.value = false
+}
+
+function pressUnary(label) {
+  const x = Number(currentValue.value)
+  const token = entryToken.value ?? currentValue.value
+  let nextToken
+  let result
+
+  if (label === '1/x') {
+    nextToken = `1/(${token})`
+    if (x === 0) {
+      enterError(nextToken)
+      return
+    }
+    result = formatNumber(1 / x)
+  } else if (label === 'x²') {
+    nextToken = `sqr(${token})`
+    result = formatNumber(x * x)
+  } else if (label === '²√x') {
+    nextToken = `√(${token})`
+    if (x < 0) {
+      enterError(nextToken, '无效输入')
+      return
+    }
+    result = formatNumber(Math.sqrt(x))
+  } else {
+    return
+  }
+
+  if (justEvaluated.value) {
+    clearAll()
+  }
+
+  waitingForOperand.value = false
+  currentValue.value = result
+  entryToken.value = nextToken
+  expression.value =
+    prevValue.value !== null && operator.value !== null
+      ? `${prevValue.value} ${operator.value} ${nextToken}`
+      : nextToken
 }
 
 function pressOperator(nextOperator) {
@@ -269,11 +315,12 @@ function pressEquals() {
   lastOperand.value = right
 
   currentValue.value = compute(left, op, right)
-  expression.value = `${left} ${op} ${right} =`
+  expression.value = `${left} ${op} ${entryToken.value ?? right} =`
   prevValue.value = null
   operator.value = null
   waitingForOperand.value = true
   justEvaluated.value = true
+  entryToken.value = null
 }
 
 const keyActions = {
@@ -283,6 +330,9 @@ const keyActions = {
   'CE': clearEntry,
   '±': toggleSign,
   '%': pressPercent,
+  '1/x': () => pressUnary('1/x'),
+  'x²': () => pressUnary('x²'),
+  '²√x': () => pressUnary('²√x'),
   '=': pressEquals,
 }
 
@@ -294,6 +344,15 @@ function handleKey(label) {
       clearAll()
     }
     return
+  }
+
+  if (isUnary(label)) {
+    pressUnary(label)
+    return
+  }
+
+  if (label !== '=') {
+    entryToken.value = null
   }
 
   if (isDigit(label)) {
@@ -363,7 +422,6 @@ onUnmounted(() => {
     <div class="keys">
       <template v-for="label in keys" :key="label">
         <button
-          v-if="isDigit(label) || isOperator(label) || keyActions[label]"
           type="button"
           :data-key="label"
           :class="{
@@ -371,17 +429,6 @@ onUnmounted(() => {
             'key-equals': label === '=',
           }"
           @click="handleKey(label)"
-        >
-          {{ label }}
-        </button>
-        <button
-          v-else
-          type="button"
-          :data-key="label"
-          :class="{
-            'key-digit': isDigit(label) || label === '.' || label === '±',
-            'key-equals': label === '=',
-          }"
         >
           {{ label }}
         </button>
