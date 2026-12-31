@@ -2,6 +2,7 @@
 import { ref } from 'vue'
 
 const modeLabel = '标准'
+const ERROR_MESSAGE = '除数不能为零'
 const expression = ref('')
 const currentValue = ref('0')
 const prevValue = ref(null)
@@ -10,6 +11,7 @@ const waitingForOperand = ref(false)
 const lastOperator = ref(null)
 const lastOperand = ref(null)
 const justEvaluated = ref(false)
+const isError = ref(false)
 const keys = [
   '%', 'CE', 'C', '⌫',
   '1/x', 'x²', '²√x', '÷',
@@ -29,7 +31,13 @@ function isOperator(label) {
 
 function formatNumber(value) {
   if (!Number.isFinite(value)) return String(value)
+
+  if (Math.abs(value) >= 1e16) {
+    return Number(value.toPrecision(12)).toExponential()
+  }
+
   if (Number.isInteger(value)) return String(value)
+
   return String(Number(value.toPrecision(12)))
 }
 
@@ -49,6 +57,10 @@ function compute(left, operatorSymbol, right) {
     default:
       return String(right)
   }
+}
+
+function isDivideByZero(operatorSymbol, right) {
+  return operatorSymbol === '÷' && Number(right) === 0
 }
 
 function pressDigit(digit) {
@@ -120,11 +132,19 @@ function clearAll() {
   lastOperator.value = null
   lastOperand.value = null
   justEvaluated.value = false
+  isError.value = false
 }
 
 function startNewEntry(value) {
   clearAll()
   currentValue.value = value
+}
+
+function enterError(failedExpression) {
+  clearAll()
+  expression.value = failedExpression
+  currentValue.value = ERROR_MESSAGE
+  isError.value = true
 }
 
 function clearEntry() {
@@ -167,7 +187,16 @@ function pressOperator(nextOperator) {
   }
 
   if (prevValue.value !== null && operator.value !== null) {
-    currentValue.value = compute(prevValue.value, operator.value, currentValue.value)
+    const left = prevValue.value
+    const op = operator.value
+    const right = currentValue.value
+
+    if (isDivideByZero(op, right)) {
+      enterError(`${left} ${op} ${right} =`)
+      return
+    }
+
+    currentValue.value = compute(left, op, right)
   }
 
   prevValue.value = currentValue.value
@@ -179,9 +208,16 @@ function pressOperator(nextOperator) {
 function pressEquals() {
   if (justEvaluated.value) {
     const left = currentValue.value
+    const op = lastOperator.value
+    const right = lastOperand.value
 
-    currentValue.value = compute(left, lastOperator.value, lastOperand.value)
-    expression.value = `${left} ${lastOperator.value} ${lastOperand.value} =`
+    if (isDivideByZero(op, right)) {
+      enterError(`${left} ${op} ${right} =`)
+      return
+    }
+
+    currentValue.value = compute(left, op, right)
+    expression.value = `${left} ${op} ${right} =`
     return
   }
 
@@ -190,6 +226,11 @@ function pressEquals() {
   const left = prevValue.value
   const op = operator.value
   const right = currentValue.value
+
+  if (isDivideByZero(op, right)) {
+    enterError(`${left} ${op} ${right} =`)
+    return
+  }
 
   lastOperator.value = op
   lastOperand.value = right
@@ -213,6 +254,15 @@ const keyActions = {
 }
 
 function handleKey(label) {
+  if (isError.value) {
+    if (isDigit(label)) {
+      startNewEntry(label)
+    } else if (label === 'C') {
+      clearAll()
+    }
+    return
+  }
+
   if (isDigit(label)) {
     pressDigit(label)
   } else if (isOperator(label)) {
