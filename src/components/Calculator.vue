@@ -1,5 +1,5 @@
 <script setup>
-import { onMounted, onUnmounted, ref } from 'vue'
+import { computed, onMounted, onUnmounted, ref } from 'vue'
 
 const modeLabel = '标准'
 const ERROR_MESSAGE = '除数不能为零'
@@ -20,6 +20,14 @@ const keys = [
   '1', '2', '3', '+',
   '±', '0', '.', '=',
 ]
+
+const currentSizeClass = computed(() => {
+  const length = currentValue.value.length
+  return {
+    'current-s': length > 11 && length <= 17,
+    'current-xs': length > 17,
+  }
+})
 
 const keyboardMap = {
   '0': '0', '1': '1', '2': '2', '3': '3', '4': '4',
@@ -343,7 +351,7 @@ onUnmounted(() => {
 
     <div class="display">
       <div class="expression">{{ expression }}</div>
-      <div class="current">{{ currentValue }}</div>
+      <div class="current" :class="currentSizeClass">{{ currentValue }}</div>
     </div>
 
     <div class="keys">
@@ -488,7 +496,7 @@ onUnmounted(() => {
 }
 
 .display {
-  padding: 12px 16px;
+  padding: 0 12px 8px;
   text-align: right;
 }
 
@@ -496,11 +504,25 @@ onUnmounted(() => {
   min-height: 1.5em;
   font-size: 14px;
   line-height: 1.5;
+  color: #5f5f5f;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .current {
-  font-size: 48px;
-  line-height: 1.1;
+  font-size: 46px;
+  font-weight: 600;
+  color: #1a1a1a;
+  white-space: nowrap;
+}
+
+.current.current-s {
+  font-size: 32px;
+}
+
+.current.current-xs {
+  font-size: 24px;
 }
 
 .keys {
