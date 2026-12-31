@@ -369,7 +369,6 @@ onUnmounted(() => {
           :class="{
             'key-digit': isDigit(label) || label === '.' || label === '±',
             'key-equals': label === '=',
-            'key-active-operator': isOperator(label) && operator === label,
           }"
           @click="handleKey(label)"
         >
@@ -382,7 +381,6 @@ onUnmounted(() => {
           :class="{
             'key-digit': isDigit(label) || label === '.' || label === '±',
             'key-equals': label === '=',
-            'key-active-operator': isOperator(label) && operator === label,
           }"
         >
           {{ label }}
@@ -610,17 +608,5 @@ onUnmounted(() => {
 
 .keys button.key-equals:focus-visible {
   outline-color: #ffffff;
-}
-
-.keys button.key-active-operator {
-  background-color: #a4b7bc;
-}
-
-.keys button.key-active-operator:hover {
-  background-color: #698993;
-}
-
-.keys button.key-active-operator:active {
-  background-color: #2e5c6a;
 }
 </style>
