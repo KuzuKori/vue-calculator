@@ -55,12 +55,18 @@ function formatNumber(value) {
   if (!Number.isFinite(value)) return String(value)
 
   if (Math.abs(value) >= 1e16) {
-    return Number(value.toPrecision(12)).toExponential()
+    return Number(value.toPrecision(15)).toExponential()
   }
 
   if (Number.isInteger(value)) return String(value)
 
-  return String(Number(value.toPrecision(12)))
+  const r15 = Number(value.toPrecision(15))
+  if (Number.isInteger(r15)) return String(r15)
+
+  const r12 = Number(value.toPrecision(12))
+  if (Math.abs(r15 - r12) <= Math.abs(r15) * 1e-14) return String(r12)
+
+  return String(r15)
 }
 
 function compute(left, operatorSymbol, right) {
