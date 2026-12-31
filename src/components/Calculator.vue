@@ -332,8 +332,8 @@ onUnmounted(() => {
     <header class="top-bar">
       <div class="top-bar-left">
         <span class="icon menu-icon" title="打开导航">&#xE700;</span>
-        <span>{{ modeLabel }}</span>
-        <span class="icon pin-icon" title="保持在顶部 (Alt+Up)">&#xE840;</span>
+        <span class="mode-label">{{ modeLabel }}</span>
+        <span class="icon pin-icon" title="保持在顶部 (Alt+Up)">&#xEE49;</span>
       </div>
 
       <div class="top-bar-right">
@@ -385,7 +385,7 @@ onUnmounted(() => {
   align-items: center;
   justify-content: space-between;
   height: 32px;
-  padding-left: 12px;
+  padding-left: 16px;
   color: #1a1a1a;
   font-size: 12px;
 }
@@ -393,7 +393,16 @@ onUnmounted(() => {
 .title-bar-left {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 12px;
+}
+
+.app-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  font-size: 16px;
 }
 
 .caption-buttons {
@@ -427,15 +436,15 @@ onUnmounted(() => {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  height: 40px;
-  padding: 0 4px;
+  height: 48px;
+  padding: 0;
   color: #1a1a1a;
 }
 
 .top-bar-left {
   display: flex;
   align-items: center;
-  font-size: 16px;
+  font-size: 20px;
   font-weight: 600;
 }
 
@@ -455,17 +464,27 @@ onUnmounted(() => {
   background-color: #e9e9e9;
 }
 
-.menu-icon {
-  margin-right: 8px;
+.top-bar .menu-icon {
+  width: 48px;
+  height: 48px;
+  font-size: 14px;
+}
+
+.mode-label {
+  margin-top: -3px;
 }
 
 .pin-icon {
-  margin-left: 4px;
+  margin-left: 10px;
 }
 
 .top-bar-right {
   display: flex;
   align-items: center;
+}
+
+.history-icon {
+  margin-right: 8px;
 }
 
 .display {
