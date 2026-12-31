@@ -354,20 +354,51 @@ onUnmounted(() => {
 
 <style scoped>
 .calculator {
-  width: 320px;
+  width: 340px;
+  background-color: #f3f3f3;
+  border-radius: 8px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
+  overflow: hidden;
 }
 
 .top-bar {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  height: 48px;
+  padding-left: 12px;
 }
 
 .top-bar-left,
 .top-bar-right {
   display: flex;
   align-items: center;
+}
+
+.top-bar-left {
   gap: 12px;
+  color: #1a1a1a;
+  font-size: 14px;
+}
+
+.top-bar-right span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 4px;
+  font-size: 14px;
+  transition: background-color 0.1s;
+}
+
+.top-bar-right span:hover {
+  background-color: #e6e6e6;
+}
+
+.top-bar-right span:last-child:hover {
+  background-color: #c42b1c;
+  color: #ffffff;
 }
 
 .display {
