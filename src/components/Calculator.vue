@@ -7,6 +7,9 @@ const currentValue = ref('0')
 const prevValue = ref(null)
 const operator = ref(null)
 const waitingForOperand = ref(false)
+const lastOperator = ref(null)
+const lastOperand = ref(null)
+const justEvaluated = ref(false)
 const keys = [
   '%', 'CE', 'C', '⌫',
   '1/x', 'x²', '²√x', '÷',
@@ -51,6 +54,11 @@ function compute(left, operatorSymbol, right) {
 function pressDigit(digit) {
   if (!isDigit(digit)) return
 
+  if (justEvaluated.value) {
+    startNewEntry(digit)
+    return
+  }
+
   if (waitingForOperand.value) {
     currentValue.value = digit
     waitingForOperand.value = false
@@ -70,6 +78,11 @@ function pressDigit(digit) {
 }
 
 function pressDot() {
+  if (justEvaluated.value) {
+    startNewEntry('0.')
+    return
+  }
+
   if (waitingForOperand.value) {
     currentValue.value = '0.'
     waitingForOperand.value = false
@@ -84,6 +97,11 @@ function pressDot() {
 
 function pressBackspace() {
   const next = currentValue.value.slice(0, -1)
+
+  if (justEvaluated.value) {
+    clearAll()
+  }
+
   waitingForOperand.value = false
 
   if (next === '' || next === '-') {
@@ -99,6 +117,14 @@ function clearAll() {
   prevValue.value = null
   operator.value = null
   waitingForOperand.value = false
+  lastOperator.value = null
+  lastOperand.value = null
+  justEvaluated.value = false
+}
+
+function startNewEntry(value) {
+  clearAll()
+  currentValue.value = value
 }
 
 function clearEntry() {
@@ -123,6 +149,17 @@ function pressPercent() {
 }
 
 function pressOperator(nextOperator) {
+  if (justEvaluated.value) {
+    justEvaluated.value = false
+    lastOperator.value = null
+    lastOperand.value = null
+    prevValue.value = currentValue.value
+    operator.value = nextOperator
+    waitingForOperand.value = true
+    expression.value = `${prevValue.value} ${nextOperator}`
+    return
+  }
+
   if (waitingForOperand.value) {
     operator.value = nextOperator
     expression.value = `${prevValue.value} ${nextOperator}`
@@ -139,6 +176,32 @@ function pressOperator(nextOperator) {
   expression.value = `${prevValue.value} ${nextOperator}`
 }
 
+function pressEquals() {
+  if (justEvaluated.value) {
+    const left = currentValue.value
+
+    currentValue.value = compute(left, lastOperator.value, lastOperand.value)
+    expression.value = `${left} ${lastOperator.value} ${lastOperand.value} =`
+    return
+  }
+
+  if (prevValue.value === null || operator.value === null) return
+
+  const left = prevValue.value
+  const op = operator.value
+  const right = currentValue.value
+
+  lastOperator.value = op
+  lastOperand.value = right
+
+  currentValue.value = compute(left, op, right)
+  expression.value = `${left} ${op} ${right} =`
+  prevValue.value = null
+  operator.value = null
+  waitingForOperand.value = true
+  justEvaluated.value = true
+}
+
 const keyActions = {
   '.': pressDot,
   '⌫': pressBackspace,
@@ -146,6 +209,7 @@ const keyActions = {
   'CE': clearEntry,
   '±': toggleSign,
   '%': pressPercent,
+  '=': pressEquals,
 }
 
 function handleKey(label) {
