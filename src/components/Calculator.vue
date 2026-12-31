@@ -366,11 +366,17 @@ onUnmounted(() => {
           v-if="isDigit(label) || isOperator(label) || keyActions[label]"
           type="button"
           :data-key="label"
+          :class="{ 'key-digit': isDigit(label) || label === '.' || label === '±' }"
           @click="handleKey(label)"
         >
           {{ label }}
         </button>
-        <button v-else type="button" :data-key="label">
+        <button
+          v-else
+          type="button"
+          :data-key="label"
+          :class="{ 'key-digit': isDigit(label) || label === '.' || label === '±' }"
+        >
           {{ label }}
         </button>
       </template>
@@ -540,7 +546,43 @@ onUnmounted(() => {
 }
 
 .keys button {
-  padding: 12px 0;
-  font-size: 16px;
+  appearance: none;
+  border: 1px solid #cccccc;
+  border-radius: 4px;
+  padding: 0;
+  color: #1a1a1a;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 400;
+  background-color: #f9f9f9;
+  cursor: pointer;
+  outline: none;
+  transition: background-color 0.1s;
+}
+
+.keys button:hover {
+  background-color: #f6f6f6;
+}
+
+.keys button:active {
+  background-color: #f4f4f4;
+}
+
+.keys button:focus-visible {
+  outline: 2px solid #1a1a1a;
+  outline-offset: -2px;
+}
+
+.keys button.key-digit {
+  background-color: #ffffff;
+  font-size: 18px;
+}
+
+.keys button.key-digit:hover {
+  background-color: #fcfcfc;
+}
+
+.keys button.key-digit:active {
+  background-color: #f9f9f9;
 }
 </style>
