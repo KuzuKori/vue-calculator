@@ -2,8 +2,10 @@
 import { ref } from 'vue'
 
 const modeLabel = '标准'
-const expression = ''
+const expression = ref('')
 const currentValue = ref('0')
+const previousValue = ref(null)
+const pendingOperator = ref(null)
 const keys = [
   '%', 'CE', 'C', '⌫',
   '1/x', 'x²', '²√x', '÷',
@@ -38,6 +40,58 @@ function pressDot() {
 
   currentValue.value += '.'
 }
+
+function pressBackspace() {
+  const next = currentValue.value.slice(0, -1)
+
+  if (next === '' || next === '-') {
+    currentValue.value = '0'
+  } else {
+    currentValue.value = next
+  }
+}
+
+function clearAll() {
+  currentValue.value = '0'
+  expression.value = ''
+  previousValue.value = null
+  pendingOperator.value = null
+}
+
+function clearEntry() {
+  currentValue.value = '0'
+}
+
+function toggleSign() {
+  if (currentValue.value === '0') return
+
+  if (currentValue.value.startsWith('-')) {
+    currentValue.value = currentValue.value.slice(1)
+  } else {
+    currentValue.value = '-' + currentValue.value
+  }
+}
+
+function pressPercent() {
+  currentValue.value = String(Number(currentValue.value) / 100)
+}
+
+const keyActions = {
+  '.': pressDot,
+  '⌫': pressBackspace,
+  'C': clearAll,
+  'CE': clearEntry,
+  '±': toggleSign,
+  '%': pressPercent,
+}
+
+function handleKey(label) {
+  if (isDigit(label)) {
+    pressDigit(label)
+  } else {
+    keyActions[label]()
+  }
+}
 </script>
 
 <template>
@@ -63,18 +117,10 @@ function pressDot() {
     <div class="keys">
       <template v-for="label in keys" :key="label">
         <button
-          v-if="isDigit(label)"
+          v-if="isDigit(label) || keyActions[label]"
           type="button"
           :data-key="label"
-          @click="pressDigit(label)"
-        >
-          {{ label }}
-        </button>
-        <button
-          v-else-if="label === '.'"
-          type="button"
-          :data-key="label"
-          @click="pressDot()"
+          @click="handleKey(label)"
         >
           {{ label }}
         </button>
