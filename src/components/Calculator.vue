@@ -465,8 +465,8 @@ onUnmounted(() => {
 }
 
 .top-bar .menu-icon {
-  width: 48px;
-  height: 48px;
+  width: 40px;
+  margin: 0 4px;
   font-size: 14px;
 }
 
