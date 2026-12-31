@@ -108,6 +108,11 @@ function pressDot() {
 }
 
 function pressBackspace() {
+  if (currentValue.value.includes('e')) {
+    clearAll()
+    return
+  }
+
   const next = currentValue.value.slice(0, -1)
 
   if (justEvaluated.value) {
