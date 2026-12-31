@@ -1,7 +1,9 @@
 <script setup>
+import { ref } from 'vue'
+
 const modeLabel = '标准'
 const expression = ''
-const currentValue = '0'
+const currentValue = ref('0')
 const keys = [
   '%', 'CE', 'C', '⌫',
   '1/x', 'x²', '²√x', '÷',
@@ -10,6 +12,25 @@ const keys = [
   '1', '2', '3', '+',
   '±', '0', '.', '=',
 ]
+
+function isDigit(label) {
+  return label.length === 1 && '0123456789'.includes(label)
+}
+
+function pressDigit(digit) {
+  if (!isDigit(digit)) return
+
+  if (currentValue.value === '0') {
+    if (digit !== '0') {
+      currentValue.value = digit
+    }
+    return
+  }
+
+  if (currentValue.value.length >= 16) return
+
+  currentValue.value += digit
+}
 </script>
 
 <template>
@@ -33,14 +54,19 @@ const keys = [
     </div>
 
     <div class="keys">
-      <button
-        v-for="label in keys"
-        :key="label"
-        type="button"
-        :data-key="label"
-      >
-        {{ label }}
-      </button>
+      <template v-for="label in keys" :key="label">
+        <button
+          v-if="isDigit(label)"
+          type="button"
+          :data-key="label"
+          @click="pressDigit(label)"
+        >
+          {{ label }}
+        </button>
+        <button v-else type="button" :data-key="label">
+          {{ label }}
+        </button>
+      </template>
     </div>
   </section>
 </template>
