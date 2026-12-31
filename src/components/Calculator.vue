@@ -4,8 +4,9 @@ import { ref } from 'vue'
 const modeLabel = '标准'
 const expression = ref('')
 const currentValue = ref('0')
-const previousValue = ref(null)
-const pendingOperator = ref(null)
+const prevValue = ref(null)
+const operator = ref(null)
+const waitingForOperand = ref(false)
 const keys = [
   '%', 'CE', 'C', '⌫',
   '1/x', 'x²', '²√x', '÷',
@@ -19,8 +20,42 @@ function isDigit(label) {
   return label.length === 1 && '0123456789'.includes(label)
 }
 
+function isOperator(label) {
+  return ['+', '−', '×', '÷'].includes(label)
+}
+
+function formatNumber(value) {
+  if (!Number.isFinite(value)) return String(value)
+  if (Number.isInteger(value)) return String(value)
+  return String(Number(value.toPrecision(12)))
+}
+
+function compute(left, operatorSymbol, right) {
+  const a = Number(left)
+  const b = Number(right)
+
+  switch (operatorSymbol) {
+    case '+':
+      return formatNumber(a + b)
+    case '−':
+      return formatNumber(a - b)
+    case '×':
+      return formatNumber(a * b)
+    case '÷':
+      return formatNumber(a / b)
+    default:
+      return String(right)
+  }
+}
+
 function pressDigit(digit) {
   if (!isDigit(digit)) return
+
+  if (waitingForOperand.value) {
+    currentValue.value = digit
+    waitingForOperand.value = false
+    return
+  }
 
   if (currentValue.value === '0') {
     if (digit !== '0') {
@@ -35,6 +70,12 @@ function pressDigit(digit) {
 }
 
 function pressDot() {
+  if (waitingForOperand.value) {
+    currentValue.value = '0.'
+    waitingForOperand.value = false
+    return
+  }
+
   if (currentValue.value.includes('.')) return
   if (currentValue.value.length >= 16) return
 
@@ -43,6 +84,7 @@ function pressDot() {
 
 function pressBackspace() {
   const next = currentValue.value.slice(0, -1)
+  waitingForOperand.value = false
 
   if (next === '' || next === '-') {
     currentValue.value = '0'
@@ -54,8 +96,9 @@ function pressBackspace() {
 function clearAll() {
   currentValue.value = '0'
   expression.value = ''
-  previousValue.value = null
-  pendingOperator.value = null
+  prevValue.value = null
+  operator.value = null
+  waitingForOperand.value = false
 }
 
 function clearEntry() {
@@ -65,6 +108,8 @@ function clearEntry() {
 function toggleSign() {
   if (currentValue.value === '0') return
 
+  waitingForOperand.value = false
+
   if (currentValue.value.startsWith('-')) {
     currentValue.value = currentValue.value.slice(1)
   } else {
@@ -73,7 +118,25 @@ function toggleSign() {
 }
 
 function pressPercent() {
-  currentValue.value = String(Number(currentValue.value) / 100)
+  currentValue.value = formatNumber(Number(currentValue.value) / 100)
+  waitingForOperand.value = false
+}
+
+function pressOperator(nextOperator) {
+  if (waitingForOperand.value) {
+    operator.value = nextOperator
+    expression.value = `${prevValue.value} ${nextOperator}`
+    return
+  }
+
+  if (prevValue.value !== null && operator.value !== null) {
+    currentValue.value = compute(prevValue.value, operator.value, currentValue.value)
+  }
+
+  prevValue.value = currentValue.value
+  operator.value = nextOperator
+  waitingForOperand.value = true
+  expression.value = `${prevValue.value} ${nextOperator}`
 }
 
 const keyActions = {
@@ -88,6 +151,8 @@ const keyActions = {
 function handleKey(label) {
   if (isDigit(label)) {
     pressDigit(label)
+  } else if (isOperator(label)) {
+    pressOperator(label)
   } else {
     keyActions[label]()
   }
@@ -117,7 +182,7 @@ function handleKey(label) {
     <div class="keys">
       <template v-for="label in keys" :key="label">
         <button
-          v-if="isDigit(label) || keyActions[label]"
+          v-if="isDigit(label) || isOperator(label) || keyActions[label]"
           type="button"
           :data-key="label"
           @click="handleKey(label)"
