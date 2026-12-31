@@ -203,7 +203,29 @@ function toggleSign() {
 }
 
 function pressPercent() {
-  currentValue.value = formatNumber(Number(currentValue.value) / 100)
+  if (justEvaluated.value) {
+    clearAll()
+  }
+
+  let result
+
+  if (prevValue.value !== null && operator.value !== null) {
+    const left = Number(prevValue.value)
+    const right = Number(currentValue.value)
+
+    if (operator.value === '+' || operator.value === '−') {
+      result = formatNumber((left * right) / 100)
+    } else {
+      result = formatNumber(right / 100)
+    }
+
+    expression.value = `${prevValue.value} ${operator.value} ${result}`
+  } else {
+    result = '0'
+    expression.value = '0'
+  }
+
+  currentValue.value = result
   waitingForOperand.value = false
 }
 
