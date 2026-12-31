@@ -1,5 +1,5 @@
 <script setup>
-import { ref } from 'vue'
+import { onMounted, onUnmounted, ref } from 'vue'
 
 const modeLabel = '标准'
 const ERROR_MESSAGE = '除数不能为零'
@@ -20,6 +20,20 @@ const keys = [
   '1', '2', '3', '+',
   '±', '0', '.', '=',
 ]
+
+const keyboardMap = {
+  '0': '0', '1': '1', '2': '2', '3': '3', '4': '4',
+  '5': '5', '6': '6', '7': '7', '8': '8', '9': '9',
+  '.': '.',
+  '+': '+',
+  '-': '−',
+  '*': '×',
+  '/': '÷',
+  'Enter': '=',
+  'Backspace': '⌫',
+  'Escape': 'C',
+  '%': '%',
+}
 
 function isDigit(label) {
   return label.length === 1 && '0123456789'.includes(label)
@@ -276,6 +290,28 @@ function handleKey(label) {
     keyActions[label]()
   }
 }
+
+function handleKeydown(event) {
+  if (event.ctrlKey || event.metaKey || event.altKey) return
+
+  const label = keyboardMap[event.key]
+
+  if (!label) return
+
+  if (event.key === '/' || event.key === 'Enter') {
+    event.preventDefault()
+  }
+
+  handleKey(label)
+}
+
+onMounted(() => {
+  window.addEventListener('keydown', handleKeydown)
+})
+
+onUnmounted(() => {
+  window.removeEventListener('keydown', handleKeydown)
+})
 </script>
 
 <template>
