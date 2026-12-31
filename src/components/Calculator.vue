@@ -13,6 +13,8 @@ const lastOperator = ref(null)
 const lastOperand = ref(null)
 const justEvaluated = ref(false)
 const isError = ref(false)
+const history = ref([])
+const isHistoryOpen = ref(false)
 const keys = [
   '%', 'CE', 'C', '⌫',
   '1/x', 'x²', '²√x', '÷',
@@ -190,6 +192,10 @@ function clearEntry() {
   currentValue.value = '0'
 }
 
+function clearHistory() {
+  history.value = []
+}
+
 function toggleSign() {
   if (currentValue.value === '0') return
 
@@ -319,6 +325,7 @@ function pressEquals() {
 
     currentValue.value = compute(left, op, right)
     expression.value = `${left} ${op} ${right} =`
+    history.value.push({ expression: expression.value, result: currentValue.value })
     return
   }
 
@@ -338,6 +345,7 @@ function pressEquals() {
 
   currentValue.value = compute(left, op, right)
   expression.value = `${left} ${op} ${entryToken.value ?? right} =`
+  history.value.push({ expression: expression.value, result: currentValue.value })
   prevValue.value = null
   operator.value = null
   waitingForOperand.value = true
@@ -432,13 +440,23 @@ onUnmounted(() => {
       </div>
 
       <div class="top-bar-right">
-        <span class="icon history-icon" title="历史记录 (Ctrl+H)">&#xE81C;</span>
+        <span class="icon history-icon" title="历史记录 (Ctrl+H)" @click="isHistoryOpen = !isHistoryOpen">&#xE81C;</span>
       </div>
     </header>
 
     <div class="display">
       <div class="expression">{{ expression }}</div>
       <div class="current" :class="currentSizeClass">{{ currentValue }}</div>
+    </div>
+
+    <div v-if="isHistoryOpen" class="history-panel">
+      <p v-if="history.length === 0" class="history-empty">尚无历史记录。</p>
+      <template v-else>
+        <div v-for="(item, index) in history" :key="index" class="history-item">
+          {{ item.expression }} {{ item.result }}
+        </div>
+      </template>
+      <button type="button" class="history-clear" @click="clearHistory">清除所有历史记录</button>
     </div>
 
     <div class="keys">
@@ -610,6 +628,26 @@ onUnmounted(() => {
 
 .current.current-xs {
   font-size: 24px;
+}
+
+.history-panel {
+  box-sizing: border-box;
+  height: 160px;
+  padding: 8px 12px;
+  overflow-y: auto;
+  text-align: right;
+}
+
+.history-empty {
+  margin: 0;
+}
+
+.history-item {
+  white-space: nowrap;
+}
+
+.history-clear {
+  margin-top: 8px;
 }
 
 .keys {
