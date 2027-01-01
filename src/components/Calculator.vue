@@ -452,7 +452,7 @@ onUnmounted(() => {
     <div v-if="isHistoryOpen" class="history-panel">
       <p v-if="history.length === 0" class="history-empty">尚无历史记录。</p>
       <template v-else>
-        <div v-for="(item, index) in history" :key="index" class="history-item">
+        <div v-for="(item, index) in history.slice().reverse()" :key="index" class="history-item">
           {{ item.expression }} {{ item.result }}
         </div>
       </template>
