@@ -196,6 +196,15 @@ function clearHistory() {
   history.value = []
 }
 
+function recallHistory(item) {
+  clearAll()
+  expression.value = item.expression
+  currentValue.value = item.result
+  prevValue.value = item.result
+  waitingForOperand.value = true
+  isHistoryOpen.value = false
+}
+
 function toggleSign() {
   if (currentValue.value === '0') return
 
@@ -475,6 +484,7 @@ onUnmounted(() => {
             :key="index"
             type="button"
             class="history-item"
+            @click="recallHistory(item)"
           >
             <span class="history-expression">{{ item.expression }}</span>
             <span class="history-result">{{ item.result }}</span>
