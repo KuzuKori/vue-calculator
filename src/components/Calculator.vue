@@ -449,16 +449,6 @@ onUnmounted(() => {
       <div class="current" :class="currentSizeClass">{{ currentValue }}</div>
     </div>
 
-    <div v-if="isHistoryOpen" class="history-panel">
-      <p v-if="history.length === 0" class="history-empty">尚无历史记录。</p>
-      <template v-else>
-        <div v-for="(item, index) in history.slice().reverse()" :key="index" class="history-item">
-          {{ item.expression }} {{ item.result }}
-        </div>
-      </template>
-      <button type="button" class="history-clear" @click="clearHistory">清除所有历史记录</button>
-    </div>
-
     <div class="keys">
       <template v-for="label in keys" :key="label">
         <button
@@ -474,11 +464,39 @@ onUnmounted(() => {
         </button>
       </template>
     </div>
+
+    <template v-if="isHistoryOpen">
+      <div class="history-overlay" @click="isHistoryOpen = false"></div>
+      <div class="history-panel">
+        <p v-if="history.length === 0" class="history-empty">尚无历史记录。</p>
+        <div v-else class="history-list">
+          <button
+            v-for="(item, index) in history.slice().reverse()"
+            :key="index"
+            type="button"
+            class="history-item"
+          >
+            <span class="history-expression">{{ item.expression }}</span>
+            <span class="history-result">{{ item.result }}</span>
+          </button>
+        </div>
+        <div class="history-footer">
+          <button
+            v-if="history.length > 0"
+            type="button"
+            class="icon history-clear"
+            title="清除所有历史记录"
+            @click="clearHistory"
+          >&#xE74D;</button>
+        </div>
+      </div>
+    </template>
   </section>
 </template>
 
 <style scoped>
 .calculator {
+  position: relative;
   width: 340px;
   background-color: #f3f3f3;
   border-radius: 8px;
@@ -630,24 +648,140 @@ onUnmounted(() => {
   font-size: 24px;
 }
 
+.history-overlay {
+  position: absolute;
+  top: 32px;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 1;
+  background-color: rgba(0, 0, 0, 0.3);
+}
+
 .history-panel {
-  box-sizing: border-box;
-  height: 160px;
-  padding: 8px 12px;
-  overflow-y: auto;
-  text-align: right;
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  /* 按键区高度：6 行 × 48px + 5 个间距 × 4px + 上下内边距 4px + 6px = 318px */
+  height: 318px;
+  background-color: #f3f3f3;
+  border-radius: 8px 8px 0 0;
+  overflow: hidden;
+  animation: history-slide-in 0.2s ease-out;
+}
+
+@keyframes history-slide-in {
+  from {
+    transform: translateY(100%);
+  }
+
+  to {
+    transform: translateY(0);
+  }
 }
 
 .history-empty {
+  flex: 1;
   margin: 0;
+  padding: 8px 0 0 12px;
+  color: #1a1a1a;
+  font-size: 14px;
+}
+
+.history-list {
+  flex: 1;
+  min-height: 0;
+  box-sizing: border-box;
+  padding: 24px 10px 0 2px;
+  overflow-y: auto;
+}
+
+.history-list::-webkit-scrollbar {
+  width: 10px;
+}
+
+.history-list::-webkit-scrollbar-track {
+  background-color: transparent;
+}
+
+.history-list::-webkit-scrollbar-thumb {
+  border-left: 2px solid transparent;
+  border-right: 6px solid transparent;
+  border-radius: 999px;
+  background-color: #818181;
+  background-clip: content-box;
 }
 
 .history-item {
-  white-space: nowrap;
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  margin: 0 0 20px 0;
+  padding: 6px 25px 6px 12px;
+  border: none;
+  border-radius: 4px;
+  background-color: transparent;
+  color: #1a1a1a;
+  font-family: inherit;
+  text-align: right;
+  cursor: pointer;
+  appearance: none;
+}
+
+.history-item:hover {
+  background-color: #eaeaea;
+}
+
+.history-item:active {
+  background-color: #dbdbdb;
+}
+
+.history-expression {
+  display: block;
+  margin-bottom: 4px;
+  color: #5f5f5f;
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.history-result {
+  display: block;
+  color: #1a1a1a;
+  font-size: 20px;
+  line-height: 28px;
+}
+
+.history-footer {
+  display: flex;
+  flex-shrink: 0;
+  justify-content: flex-end;
+  align-items: flex-end;
+  height: 40px;
 }
 
 .history-clear {
-  margin-top: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  margin: 0 8px 8px 0;
+  padding: 0;
+  border: none;
+  border-radius: 4px;
+  background-color: transparent;
+  color: #1a1a1a;
+  font-size: 16px;
+  cursor: pointer;
+  appearance: none;
+}
+
+.history-clear:hover {
+  background-color: #e9e9e9;
 }
 
 .keys {
